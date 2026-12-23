@@ -56,6 +56,47 @@ jobs:
           PY
           echo "Checked lslint-llm ($tag)"
 
+      - name: Sync sluaint-llm.json from MrWENS69/DARK_SLUA_AI_LLM
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Every release of sluaint publishes its manifest, written by .github/packaging.sh
+          # there: it is copied as it is. Releases are frequent, one follows each change of
+          # SLua by Linden Lab.
+          tag=$(gh api repos/MrWENS69/DARK_SLUA_AI_LLM/releases/latest --jq '.tag_name')
+          url=$(gh api repos/MrWENS69/DARK_SLUA_AI_LLM/releases/latest \
+            --jq '.assets[] | select(.name == "sluaint-llm.json") | .browser_download_url')
+          if [ -z "$url" ]; then
+            echo "No sluaint-llm.json on $tag; skipping."
+            exit 0
+          fi
+          curl -fsSL "$url" -o sluaint-llm.json.new
+          # never commit an error page, or the manifest of another version
+          if ! python3 - "$tag" sluaint-llm.json.new <<'PY'
+          import json, re, sys
+          tag, path = sys.argv[1], sys.argv[2]
+          try:
+              with open(path, "r", encoding="utf-8") as f:
+                  data = json.load(f)
+              win = data["architecture"]["64bit"]
+              ok = (
+                  data["version"] == tag[1:]
+                  and data["bin"] == "sluaint.exe"
+                  and win["url"] == f"https://github.com/MrWENS69/DARK_SLUA_AI_LLM/releases/download/{tag}/sluaint_{tag}_win64.zip"
+                  and re.fullmatch(r"[0-9a-f]{64}", win["hash"]) is not None
+              )
+          except (ValueError, KeyError, TypeError):
+              ok = False
+          sys.exit(0 if ok else 1)
+          PY
+          then
+            echo "The file published with $tag does not look like the manifest; skipping."
+            rm -f sluaint-llm.json.new
+            exit 0
+          fi
+          mv sluaint-llm.json.new bucket/sluaint-llm.json
+          echo "Checked sluaint-llm ($tag)"
+
       - name: Commit and push if any manifest changed
         run: |
           if git diff --quiet bucket/; then
