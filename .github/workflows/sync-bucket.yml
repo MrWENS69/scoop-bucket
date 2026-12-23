@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Sync lslint.json from MrWENS69/DARK_LSL_AI_LLM
+      - name: Sync lslint-llm.json from MrWENS69/DARK_LSL_AI_LLM
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -43,18 +43,18 @@ jobs:
           python3 - "$ver" "$tag" "$sha_win" <<'PY'
           import json, sys
           ver, tag, sha = sys.argv[1], sys.argv[2], sys.argv[3]
-          with open("bucket/lslint.json", "r", encoding="utf-8") as f:
+          with open("bucket/lslint-llm.json", "r", encoding="utf-8") as f:
               data = json.load(f)
           data["version"] = ver
           data["architecture"]["64bit"]["url"] = (
               f"https://github.com/MrWENS69/DARK_LSL_AI_LLM/releases/download/{tag}/lslint_{tag}_win64.zip"
           )
           data["architecture"]["64bit"]["hash"] = sha
-          with open("bucket/lslint.json", "w", encoding="utf-8") as f:
+          with open("bucket/lslint-llm.json", "w", encoding="utf-8") as f:
               json.dump(data, f, indent=4)
               f.write("\n")
           PY
-          echo "Checked lslint ($tag)"
+          echo "Checked lslint-llm ($tag)"
 
       - name: Commit and push if any manifest changed
         run: |
