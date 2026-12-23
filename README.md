@@ -1,0 +1,18 @@
+# MrWENS69 Scoop Bucket
+
+Windows [Scoop](https://scoop.sh) manifests for tools published by [MrWENS69](https://github.com/MrWENS69).
+
+## Install
+
+```powershell
+scoop bucket add mrwens69 https://github.com/MrWENS69/scoop-bucket
+```
+
+### `lslint`
+
+Syntactic and semantic linter for Second Life LSL scripts ([MrWENS69/DARK_LSL_AI_LLM](https://github.com/MrWENS69/DARK_LSL_AI_LLM)).
+
+```powershell
+scoop install mrwens69/lslint
+lslint --version
+```

@@ -1,0 +1,69 @@
+name: Sync Scoop manifests
+
+# Periodically checks the latest GitHub Releases of upstream repositories and
+# updates bucket/*.json whenever a newer release ships. Uses only this
+# repository's built-in GITHUB_TOKEN (no PAT).
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: sync-bucket
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    name: Sync latest release manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Sync lslint.json from MrWENS69/DARK_LSL_AI_LLM
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag=$(gh api repos/MrWENS69/DARK_LSL_AI_LLM/releases/latest --jq '.tag_name')
+          ver="${tag#v}"
+          sums_url=$(gh api repos/MrWENS69/DARK_LSL_AI_LLM/releases/latest \
+            --jq '.assets[] | select(.name == "SHA256SUMS.txt") | .browser_download_url')
+          if [ -z "$sums_url" ]; then
+            echo "No SHA256SUMS.txt on $tag; skipping."
+            exit 0
+          fi
+          sha_win=$(curl -fsSL "$sums_url" | awk -v f="lslint_${tag}_win64.zip" '$2==f{print $1}')
+          if [ -z "$sha_win" ]; then
+            echo "Missing win64 checksum for $tag; skipping."
+            exit 0
+          fi
+          python3 - "$ver" "$tag" "$sha_win" <<'PY'
+          import json, sys
+          ver, tag, sha = sys.argv[1], sys.argv[2], sys.argv[3]
+          with open("bucket/lslint.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+          data["version"] = ver
+          data["architecture"]["64bit"]["url"] = (
+              f"https://github.com/MrWENS69/DARK_LSL_AI_LLM/releases/download/{tag}/lslint_{tag}_win64.zip"
+          )
+          data["architecture"]["64bit"]["hash"] = sha
+          with open("bucket/lslint.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=4)
+              f.write("\n")
+          PY
+          echo "Checked lslint ($tag)"
+
+      - name: Commit and push if any manifest changed
+        run: |
+          if git diff --quiet bucket/; then
+            echo "All manifests are already up to date."
+            exit 0
+          fi
+          git config user.name "Wens"
+          git config user.email "MrWENS69@users.noreply.github.com"
+          git add bucket/
+          git commit -m "chore(bucket): sync manifests from latest upstream releases"
+          git push origin main
