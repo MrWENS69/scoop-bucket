@@ -2,7 +2,7 @@
     "version": "1.5.4",
     "description": "Syntactic and semantic linter for Second Life LSL scripts",
     "homepage": "https://github.com/MrWENS69/DARK_LSL_AI_LLM",
-    "license": "Unlicense",
+    "license": "Apache-2.0",
     "architecture": {
         "64bit": {
             "url": "https://github.com/MrWENS69/DARK_LSL_AI_LLM/releases/download/v1.5.4/lslint_v1.5.4_win64.zip",
