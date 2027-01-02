@@ -1,12 +1,12 @@
 {
-    "version": "0.4.7",
+    "version": "0.4.8",
     "description": "Linter for Second Life SLua scripts, built on Linden Lab's SLua front end",
     "homepage": "https://github.com/MrWENS69/DARK_SLUA_AI_LLM",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/MrWENS69/DARK_SLUA_AI_LLM/releases/download/v0.4.7/sluaint_v0.4.7_win64.zip",
-            "hash": "3253a3f23037a48eca64405f6429cd43416a8cd3c003dc949fbbd2815acb678d"
+            "url": "https://github.com/MrWENS69/DARK_SLUA_AI_LLM/releases/download/v0.4.8/sluaint_v0.4.8_win64.zip",
+            "hash": "7af432ad5ed48220b82b876961edb05ea3e9d6d86029d0f085f7455587ca8263"
         }
     },
     "bin": "sluaint.exe",
